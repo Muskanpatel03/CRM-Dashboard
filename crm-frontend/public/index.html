@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRM Dashboard</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #1f1f1f;
+      color: #f0f0f0;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      font-size: 2.8rem;
+      margin-bottom: 20px;
+    }
+    .form-container, .search-container {
+      background: #2a2a2a;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 800px;
+      margin: 15px auto;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-size: 1.4rem;
+    }
+    input {
+      width: 100%;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #3a3a3a;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-size: 1.2rem;
+    }
+    button {
+      padding: 14px 20px;
+      background: #4cafef;
+      border: none;
+      color: white;
+      font-size: 1.2rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #3699db;
+    }
+    table {
+  width: 90%;
+  margin: 30px auto;
+  border-collapse: collapse; /* for clean lines */
+  font-size: 1.3rem;
+}
+
+th, td {
+  padding: 14px;
+  text-align: left;
+  border: 1px solid #555; /* subtle grid lines */
+}
+
+th {
+  background: #3a3a3a;
+}
+
+td {
+  background: #2a2a2a;
+}
+
+tr:hover td {
+  background: #383838;
+}
+
+.delete-btn {
+  background: #e74c3c;
+}
+
+.edit-btn {
+  background: #f39c12;
+}
+
+.delete-btn, 
+.edit-btn {
+  border: none;
+  color: white;
+  padding: 8px 14px;
+  font-size: 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease-in-out;
+}
+
+.delete-btn:hover {
+  background: #c0392b;
+}
+
+.edit-btn:hover {
+  background: #d35400;
+}
+  </style>
+</head>
+<body>
+
+  <h1>CRM Dashboard</h1>
+
+  <!-- Search Bar -->
+  <div class="search-container">
+    <input type="text" id="search" placeholder="🔍 Search by name, email, or company...">
+  </div>
+
+  <!-- Form -->
+  <div class="form-container">
+    <label>Name</label>
+    <input type="text" id="name" placeholder="Enter Name" />
+    <label>Email</label>
+    <input type="email" id="email" placeholder="Enter Email" />
+    <label>Company</label>
+    <input type="text" id="company" placeholder="Enter Company" />
+    <button id="addBtn" onclick="addOrUpdate()">➕ Add</button>
+  </div>
+
+  <!-- Table -->
+  <table id="crmTable">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Company</th>
+        <th>Date Added</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>John Doe</td>
+        <td>john@example.com</td>
+        <td>ABC Corp</td>
+        <td>2025-08-12 14:30</td>
+        <td>
+          <button class="edit-btn" onclick="editRow(this)">Edit</button>
+          <button class="delete-btn" onclick="deleteRow(this)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+ <script>
+  let editIndex = null;
+
+  function getCurrentDateTime() {
+    const now = new Date();
+    return now.getFullYear() + "-" +
+           String(now.getMonth() + 1).padStart(2, '0') + "-" +
+           String(now.getDate()).padStart(2, '0') + " " +
+           String(now.getHours()).padStart(2, '0') + ":" +
+           String(now.getMinutes()).padStart(2, '0');
+  }
+
+  function loadTable() {
+    let data = JSON.parse(localStorage.getItem("crmData")) || [];
+    let tableBody = document.querySelector("#crmTable tbody");
+    tableBody.innerHTML = "";
+    data.forEach((item, index) => {
+      let newRow = tableBody.insertRow();
+      newRow.innerHTML = `
+        <td>${item.name}</td>
+        <td>${item.email}</td>
+        <td>${item.company}</td>
+        <td>${item.date}</td>
+        <td>
+          <button class="edit-btn" onclick="editRow(${index})">Edit</button>
+          <button class="delete-btn" onclick="deleteRow(${index})">Delete</button>
+        </td>
+      `;
+    });
+  }
+
+  function saveTable() {
+    let tableData = [];
+    document.querySelectorAll("#crmTable tbody tr").forEach(row => {
+      tableData.push({
+        name: row.cells[0].textContent,
+        email: row.cells[1].textContent,
+        company: row.cells[2].textContent,
+        date: row.cells[3].textContent
+      });
+    });
+    localStorage.setItem("crmData", JSON.stringify(tableData));
+  }
+
+  function addOrUpdate() {
+    let name = document.getElementById("name").value.trim();
+    let email = document.getElementById("email").value.trim();
+    let company = document.getElementById("company").value.trim();
+
+    if (!name || !email || !company) {
+      alert("Please fill all fields.");
+      return;
+    }
+
+    let data = JSON.parse(localStorage.getItem("crmData")) || [];
+
+    if (editIndex === null) {
+      data.push({
+        name: name,
+        email: email,
+        company: company,
+        date: getCurrentDateTime()
+      });
+    } else {
+      data[editIndex] = {
+        name: name,
+        email: email,
+        company: company,
+        date: getCurrentDateTime()
+      };
+      editIndex = null;
+      document.getElementById("addBtn").textContent = "➕ Add";
+    }
+
+    localStorage.setItem("crmData", JSON.stringify(data));
+    loadTable();
+    clearForm();
+  }
+
+  function editRow(index) {
+    let data = JSON.parse(localStorage.getItem("crmData")) || [];
+    document.getElementById("name").value = data[index].name;
+    document.getElementById("email").value = data[index].email;
+    document.getElementById("company").value = data[index].company;
+    editIndex = index;
+    document.getElementById("addBtn").textContent = "✏️ Update";
+  }
+
+  function deleteRow(index) {
+    let data = JSON.parse(localStorage.getItem("crmData")) || [];
+    data.splice(index, 1);
+    localStorage.setItem("crmData", JSON.stringify(data));
+    loadTable();
+    editIndex = null;
+    document.getElementById("addBtn").textContent = "➕ Add";
+  }
+
+  function clearForm() {
+    document.getElementById("name").value = "";
+    document.getElementById("email").value = "";
+    document.getElementById("company").value = "";
+  }
+
+  document.getElementById("search").addEventListener("keyup", function () {
+    let filter = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#crmTable tbody tr");
+    rows.forEach(row => {
+      let text = row.textContent.toLowerCase();
+      row.style.display = text.includes(filter) ? "" : "none";
+    });
+  });
+
+  // Load table when page opens
+  window.onload = loadTable;
+</script>
+
+</body>
+</html>

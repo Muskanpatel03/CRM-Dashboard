@@ -1,0 +1,16 @@
+body {
+  font-family: Arial, sans-serif;
+}
+input, button {
+  padding: 5px;
+}
+button {
+  background: blue;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
